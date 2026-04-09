@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ Tournament Elite - Football Tournament Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --primary-dark: #00a8cc;
+            --accent: #ff006e;
+            --success: #3ffc00;
+            --danger: #ff4444;
+            --dark-bg: #0a0e27;
+            --darker-bg: #050811;
+            --card-bg: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0bfc9;
+            --border: #2a3f5f;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #1a1a3e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        header {
+            background: rgba(10, 14, 39, 0.95);
+            border-bottom: 2px solid var(--primary);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .mode-badge {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mode-badge.user {
+            background: rgba(0, 217, 255, 0.2);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .mode-badge.organizer {
+            background: rgba(255, 0, 110, 0.2);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255, 0, 110, 0.6);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--dark-bg);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--card-bg), #2a3f5f);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 217, 255, 0.2);
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: rgba(26, 31, 58, 0.8);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem 0;
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin: 2rem 0;
+            padding: 1.5rem;
+            border-left: 4px solid var(--accent);
+            background: rgba(0, 217, 255, 0.05);
+            border-radius: 8px;
+            font-style: italic;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            color: var(--primary);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--card-bg), rgba(42, 63, 95, 0.5));
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .player-item {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.05), rgba(255, 0, 110, 0.05));
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .player-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .player-number {
+            background: var(--primary);
+            color: var(--dark-bg);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .match-card {
+            background: linear-gradient(135deg, var(--card-bg), #2a3f5f);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .match-score {
+            text-align: center;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+        }
+
+        .match-team-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .team-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--dark-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .match-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .group-card {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.05), rgba(255, 0, 110, 0.05));
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .group-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .standings-table th {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .standings-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: var(--dark-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .tab-button.active {
+            color: var(--primary);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success);
+            color: var(--dark-bg);
+            padding: 1.2rem 1.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            animation: slideInUp 0.3s ease;
+            z-index: 2000;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-box {
+            background: rgba(0, 217, 255, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .stat-number {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .read-only-badge {
+            display: inline-block;
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .organizer-only {
+            display: none;
+        }
+
+        .organizer-only.visible {
+            display: block;
+        }
+
+        .organizer-btn.visible {
+            display: block !important;
+        }
+
+        .organizer-btn {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">⚽ TOURNAMENT ELITE</div>
+            <div class="nav-buttons">
+                <div class="mode-badge user" id="userModeBadge">👁️ USER MODE</div>
+                <div class="mode-badge organizer" id="organizerModeBadge" style="display: none;">🔐 ORGANIZER MODE</div>
+                
+                <button class="btn btn-primary btn-small" id="loginBtn" onclick="showModal('organizerModal')">🔐 Organizer</button>
+                <button class="btn btn-secondary btn-small organizer-btn" id="logoutBtn" onclick="logoutOrganizerMode()">Logout</button>
+                
+                <button class="btn btn-primary btn-small organizer-btn" id="addPlayerBtn" onclick="showModal('playerModal')">➕ Add Player</button>
+                <button class="btn btn-secondary btn-small organizer-btn" id="resetBtn" onclick="resetTournament()">🔄 Reset</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>TOURNAMENT ELITE</h1>
+            <p>Professional Football Tournament Management System</p>
+            <div class="quote" id="motivationalQuote">
+                "The beautiful game unites us all. Play with passion, win with integrity."
+            </div>
+        </section>
+
+        <!-- PLAYERS SECTION -->
+        <section class="section">
+            <h2 class="section-title">
+                Players Management
+                <span class="read-only-badge" id="readOnlyBadge">Read-Only</span>
+            </h2>
+            <div class="grid">
+                <div class="card organizer-only" id="addPlayerCard">
+                    <h3>✨ Add New Player</h3>
+                    <div class="form-group">
+                        <label class="form-label">Player Name</label>
+                        <input type="text" class="form-input" id="playerName" placeholder="Enter player name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jersey Number</label>
+                        <input type="number" class="form-input" id="playerNumber" placeholder="1-99" min="1" max="99">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="addPlayer()">Add Player</button>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Total Players: <span id="playerCount">0</span></h3>
+                    <div id="playerList" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOURNAMENT MODE SECTION -->
+        <section class="section organizer-only" id="modeSection">
+            <h2 class="section-title">Tournament Format</h2>
+            <div class="grid">
+                <div class="card" style="cursor: pointer;" onclick="selectMode('knockout')">
+                    <h3>🏆 Knockout Only</h3>
+                    <p style="color: var(--text-secondary); margin: 1rem 0;">Single elimination tournament. Lose once and you're out!</p>
+                    <div class="stat-box">
+                        <div class="stat-label">Direct & Fast</div>
+                    </div>
+                </div>
+
+                <div class="card" style="cursor: pointer;" onclick="selectMode('mixed')">
+                    <h3>⚙️ League + Knockout</h3>
+                    <p style="color: var(--text-secondary); margin: 1rem 0;">Group stage league format followed by knockout semifinals.</p>
+                    <div class="stat-box">
+                        <div class="stat-label">Fair & Competitive</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GROUP SETUP SECTION -->
+        <section class="section organizer-only" id="groupSection">
+            <h2 class="section-title">League Group Setup</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>⚙️ Configure Groups</h3>
+                    <div class="form-group">
+                        <label class="form-label">Players per Group</label>
+                        <input type="number" class="form-input" id="playersPerGroup" placeholder="4" min="2" max="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Number of Groups</label>
+                        <input type="number" class="form-input" id="numGroups" placeholder="2" min="1" max="10">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="createGroups()">🎲 Shuffle & Create Groups</button>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Quick Setup</h3>
+                    <button class="btn btn-secondary btn-small" style="width: 100%; margin-bottom: 0.5rem;" onclick="quickSetup(4, 2)">4 Players × 2 Groups</button>
+                    <button class="btn btn-secondary btn-small" style="width: 100%; margin-bottom: 0.5rem;" onclick="quickSetup(6, 2)">6 Players × 2 Groups</button>
+                    <button class="btn btn-secondary btn-small" style="width: 100%; margin-bottom: 0.5rem;" onclick="quickSetup(8, 2)">8 Players × 2 Groups</button>
+                    <button class="btn btn-secondary btn-small" style="width: 100%;" onclick="quickSetup(4, 3)">4 Players × 3 Groups</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MATCHES SECTION -->
+        <section class="section" id="matchSection" style="display: none;">
+            <h2 class="section-title">⚽ Matches</h2>
+            
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('league-matches')">League Matches</button>
+                <button class="tab-button" id="knockoutTabBtn" style="display: none;" onclick="switchTab('knockout-matches')">Knockout</button>
+                <button class="tab-button" onclick="switchTab('standings')">Standings</button>
+            </div>
+
+            <div id="league-matches" class="tab-content active">
+                <div id="matchesContainer"></div>
+            </div>
+
+            <div id="knockout-matches" class="tab-content">
+                <div id="knockoutContainer"></div>
+            </div>
+
+            <div id="standings" class="tab-content">
+                <div id="standingsContainer"></div>
+            </div>
+        </section>
+
+        <!-- TOURNAMENT INFO -->
+        <section class="section" id="infoSection" style="display: none;">
+            <h2 class="section-title">Tournament Status</h2>
+            <div class="grid">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalPlayers">0</div>
+                    <div class="stat-label">Total Players</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalMatches">0</div>
+                    <div class="stat-label">Total Matches</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="completedMatches">0</div>
+                    <div class="stat-label">Completed Matches</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="tourneyProgress">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="organizerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('organizerModal')">✕</button>
+            <div class="modal-header">🔐 Organizer Mode</div>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Enter password to access edit features.</p>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="organizerPassword" placeholder="Enter password" onkeypress="if(event.key==='Enter') verifyOrganizerPassword()">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="verifyOrganizerPassword()">Login</button>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center;">Default: <strong>admin123</strong></p>
+        </div>
+    </div>
+
+    <div class="modal" id="playerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('playerModal')">✕</button>
+            <div class="modal-header">Add New Player</div>
+            <div class="form-group">
+                <label class="form-label">Player Name</label>
+                <input type="text" class="form-input" id="modalPlayerName" placeholder="E.g., Lionel Messi">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Jersey Number</label>
+                <input type="number" class="form-input" id="modalPlayerNumber" placeholder="1-99" min="1" max="99">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="addPlayerFromModal()">Add Player</button>
+        </div>
+    </div>
+
+    <div class="modal" id="scoreModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('scoreModal')">✕</button>
+            <div class="modal-header">Update Score</div>
+            <div class="form-group">
+                <label class="form-label" id="team1Label">Team 1 Goals</label>
+                <input type="number" class="form-input" id="team1Score" min="0" max="20">
+            </div>
+            <div class="form-group">
+                <label class="form-label" id="team2Label">Team 2 Goals</label>
+                <input type="number" class="form-input" id="team2Score" min="0" max="20">
+            </div>
+            <button class="btn btn-success" style="width: 100%;" onclick="submitScore()">Save Score</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'tournamentData';
+        const ORGANIZER_KEY = 'organizerMode';
+        const ORGANIZER_PASSWORD = 'admin123';
+        const QUOTES = [
+            "The beautiful game unites us all. Play with passion, win with integrity.",
+            "Football is a game of passion. Without passion, it's just 11 people kicking a ball.",
+            "Success is no accident. It is hard work, perseverance, learning, studying, sacrifice.",
+            "The only way to do great work is to love what you do. Now go win it all.",
+            "Champions aren't made in gyms. Champions are made from something deep inside them.",
+            "Discipline is doing what you need to do, even when you don't want to.",
+            "The only impossible journey is the one you never begin. Start now."
+        ];
+
+        let tournament = {
+            players: [],
+            mode: null,
+            groups: [],
+            matches: [],
+            knockoutMatches: [],
+            currentMatchId: null
+        };
+
+        let isOrganizerMode = false;
+
+        function init() {
+            loadFromStorage();
+            checkOrganizerMode();
+            renderPlayers();
+            updateUI();
+            rotateQuote();
+            setInterval(rotateQuote, 10000);
+        }
+
+        function checkOrganizerMode() {
+            isOrganizerMode = localStorage.getItem(ORGANIZER_KEY) === 'true';
+            updateModeUI();
+        }
+
+        function updateModeUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const addPlayerBtn = document.getElementById('addPlayerBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const userBadge = document.getElementById('userModeBadge');
+            const organizerBadge = document.getElementById('organizerModeBadge');
+            const readOnlyBadge = document.getElementById('readOnlyBadge');
+            const organizerElements = document.querySelectorAll('.organizer-only');
+
+            if (isOrganizerMode) {
+                loginBtn.style.display = 'none';
+                logoutBtn.classList.add('visible');
+                addPlayerBtn.classList.add('visible');
+                resetBtn.classList.add('visible');
+                userBadge.style.display = 'none';
+                organizerBadge.style.display = 'flex';
+                readOnlyBadge.style.display = 'none';
+                
+                organizerElements.forEach(el => {
+                    el.classList.add('visible');
+                });
+            } else {
+                loginBtn.style.display = 'block';
+                logoutBtn.classList.remove('visible');
+                addPlayerBtn.classList.remove('visible');
+                resetBtn.classList.remove('visible');
+                userBadge.style.display = 'flex';
+                organizerBadge.style.display = 'none';
+                readOnlyBadge.style.display = 'inline-block';
+                
+                organizerElements.forEach(el => {
+                    el.classList.remove('visible');
+                });
+            }
+
+            if (tournament.players.length >= 2 && isOrganizerMode) {
+                document.getElementById('modeSection').classList.add('visible');
+            }
+        }
+
+        function verifyOrganizerPassword() {
+            const password = document.getElementById('organizerPassword').value;
+            
+            if (password === ORGANIZER_PASSWORD) {
+                isOrganizerMode = true;
+                localStorage.setItem(ORGANIZER_KEY, 'true');
+                document.getElementById('organizerPassword').value = '';
+                closeModal('organizerModal');
+                updateModeUI();
+                showToast('🔓 Organizer mode activated!');
+            } else {
+                alert('❌ Incorrect password');
+                document.getElementById('organizerPassword').value = '';
+            }
+        }
+
+        function logoutOrganizerMode() {
+            if (confirm('Exit organizer mode?')) {
+                isOrganizerMode = false;
+                localStorage.setItem(ORGANIZER_KEY, 'false');
+                updateModeUI();
+                showToast('👁️ Back to user view');
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tournament));
+        }
+
+        function loadFromStorage() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                tournament = JSON.parse(data);
+            }
+        }
+
+        function rotateQuote() {
+            const quote = document.getElementById('motivationalQuote');
+            quote.textContent = `"${QUOTES[Math.floor(Math.random() * QUOTES.length)]}"`;
+        }
+
+        function addPlayer() {
+            const name = document.getElementById('playerName').value;
+            const number = document.getElementById('playerNumber').value;
+
+            if (!name || !number) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            tournament.players.push({
+                id: Date.now(),
+                name: name.trim(),
+                number: parseInt(number),
+                points: 0,
+                goalsFor: 0,
+                goalsAgainst: 0,
+                matches: 0
+            });
+
+            document.getElementById('playerName').value = '';
+            document.getElementById('playerNumber').value = '';
+
+            saveToStorage();
+            renderPlayers();
+            updateUI();
+            showToast('✅ Player added!');
+        }
+
+        function addPlayerFromModal() {
+            const name = document.getElementById('modalPlayerName').value;
+            const number = document.getElementById('modalPlayerNumber').value;
+
+            if (!name || !number) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            tournament.players.push({
+                id: Date.now(),
+                name: name.trim(),
+                number: parseInt(number),
+                points: 0,
+                goalsFor: 0,
+                goalsAgainst: 0,
+                matches: 0
+            });
+
+            document.getElementById('modalPlayerName').value = '';
+            document.getElementById('modalPlayerNumber').value = '';
+
+            closeModal('playerModal');
+            saveToStorage();
+            renderPlayers();
+            updateUI();
+            showToast('✅ Player added!');
+        }
+
+        function deletePlayer(id) {
+            if (!isOrganizerMode) return;
+            if (confirm('Delete this player?')) {
+                tournament.players = tournament.players.filter(p => p.id !== id);
+                saveToStorage();
+                renderPlayers();
+                updateUI();
+                showToast('🗑️ Player removed!');
+            }
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('playerList');
+            const count = document.getElementById('playerCount');
+
+            count.textContent = tournament.players.length;
+
+            if (tournament.players.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>No players yet</p></div>';
+                return;
+            }
+
+            list.innerHTML = tournament.players.map(player => `
+                <div class="player-item">
+                    <div>
+                        <div class="player-name">${player.name}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Games: ${player.matches} | Goals: ${player.goalsFor} | Pts: ${player.points}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <div class="player-number">#${player.number}</div>
+                        ${isOrganizerMode ? `<button class="btn btn-danger btn-small" onclick="deletePlayer(${player.id})">🗑️</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectMode(mode) {
+            tournament.mode = mode;
+            tournament.matches = [];
+            tournament.knockoutMatches = [];
+            tournament.groups = [];
+
+            if (mode === 'knockout') {
+                createKnockoutMatches();
+                saveToStorage();
+                updateUI();
+                showToast('🏆 Knockout tournament created!');
+            } else if (mode === 'mixed') {
+                document.getElementById('groupSection').classList.add('visible');
+            }
+        }
+
+        function createGroups() {
+            const playersPerGroup = parseInt(document.getElementById('playersPerGroup').value);
+            const numGroups = parseInt(document.getElementById('numGroups').value);
+
+            if (!playersPerGroup || !numGroups) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            if (playersPerGroup * numGroups > tournament.players.length) {
+                alert('Not enough players');
+                return;
+            }
+
+            const shuffled = [...tournament.players].sort(() => Math.random() - 0.5);
+            
+            tournament.groups = [];
+            for (let i = 0; i < numGroups; i++) {
+                const groupPlayers = shuffled.slice(i * playersPerGroup, (i + 1) * playersPerGroup);
+                tournament.groups.push({
+                    id: i + 1,
+                    name: String.fromCharCode(65 + i),
+                    players: groupPlayers,
+                    matches: generateGroupMatches(groupPlayers, i + 1)
+                });
+            }
+
+            tournament.matches = [];
+            tournament.groups.forEach(group => {
+                tournament.matches.push(...group.matches);
+            });
+
+            tournament.players.forEach(p => {
+                p.points = 0;
+                p.goalsFor = 0;
+                p.goalsAgainst = 0;
+                p.matches = 0;
+            });
+
+            saveToStorage();
+            updateUI();
+            document.getElementById('groupSection').classList.remove('visible');
+            showToast('🎲 Groups created!');
+        }
+
+        function quickSetup(perGroup, numGroups) {
+            document.getElementById('playersPerGroup').value = perGroup;
+            document.getElementById('numGroups').value = numGroups;
+            createGroups();
+        }
+
+        function generateGroupMatches(players, groupId) {
+            const matches = [];
+
+            for (let i = 0; i < players.length; i++) {
+                for (let j = i + 1; j < players.length; j++) {
+                    matches.push({
+                        id: `${groupId}-${i}-${j}-${Date.now()}`,
+                        groupId: groupId,
+                        team1Id: players[i].id,
+                        team1Name: players[i].name,
+                        team2Id: players[j].id,
+                        team2Name: players[j].name,
+                        team1Score: null,
+                        team2Score: null,
+                        completed: false
+                    });
+                }
+            }
+
+            return matches;
+        }
+
+        function createKnockoutMatches() {
+            tournament.knockoutMatches = [];
+            const shuffled = [...tournament.players].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < shuffled.length; i += 2) {
+                if (i + 1 < shuffled.length) {
+                    tournament.knockoutMatches.push({
+                        id: `ko-${i}-${Date.now()}`,
+                        team1Id: shuffled[i].id,
+                        team1Name: shuffled[i].name,
+                        team2Id: shuffled[i + 1].id,
+                        team2Name: shuffled[i + 1].name,
+                        team1Score: null,
+                        team2Score: null,
+                        completed: false,
+                        winner: null
+                    });
+                }
+            }
+        }
+
+        function openScoreModal(matchId, isKnockout = false) {
+            if (!isOrganizerMode) return;
+
+            tournament.currentMatchId = matchId;
+            const match = isKnockout 
+                ? tournament.knockoutMatches.find(m => m.id === matchId)
+                : tournament.matches.find(m => m.id === matchId);
+
+            if (!match) return;
+
+            document.getElementById('team1Label').textContent = `${match.team1Name} Goals`;
+            document.getElementById('team2Label').textContent = `${match.team2Name} Goals`;
+            document.getElementById('team1Score').value = match.team1Score || '';
+            document.getElementById('team2Score').value = match.team2Score || '';
+            document.getElementById('scoreModal').dataset.knockout = isKnockout;
+
+            showModal('scoreModal');
+        }
+
+        function submitScore() {
+            const isKnockout = document.getElementById('scoreModal').dataset.knockout === 'true';
+            const team1Score = parseInt(document.getElementById('team1Score').value);
+            const team2Score = parseInt(document.getElementById('team2Score').value);
+
+            if (team1Score === undefined || team2Score === undefined || team1Score < 0 || team2Score < 0) {
+                alert('Enter valid scores');
+                return;
+            }
+
+            if (isKnockout) {
+                const match = tournament.knockoutMatches.find(m => m.id === tournament.currentMatchId);
+                if (match) {
+                    match.team1Score = team1Score;
+                    match.team2Score = team2Score;
+                    match.completed = true;
+                    match.winner = team1Score > team2Score ? match.team1Id : match.team2Id;
+                    updatePlayerStats(match.team1Id, match.team2Id, team1Score, team2Score, false);
+                }
+            } else {
+                const match = tournament.matches.find(m => m.id === tournament.currentMatchId);
+                if (match) {
+                    match.team1Score = team1Score;
+                    match.team2Score = team2Score;
+                    match.completed = true;
+                    updatePlayerStats(match.team1Id, match.team2Id, team1Score, team2Score, true);
+                }
+            }
+
+            saveToStorage();
+            closeModal('scoreModal');
+            updateUI();
+            showToast('✅ Score updated!');
+        }
+
+        function updatePlayerStats(team1Id, team2Id, goals1, goals2, isLeague) {
+            const p1 = tournament.players.find(p => p.id === team1Id);
+            const p2 = tournament.players.find(p => p.id === team2Id);
+
+            if (!p1 || !p2) return;
+
+            p1.goalsFor += goals1;
+            p1.goalsAgainst += goals2;
+            p1.matches += 1;
+
+            p2.goalsFor += goals2;
+            p2.goalsAgainst += goals1;
+            p2.matches += 1;
+
+            if (isLeague) {
+                if (goals1 > goals2) {
+                    p1.points += 3;
+                } else if (goals1 < goals2) {
+                    p2.points += 3;
+                } else {
+                    p1.points += 1;
+                    p2.points += 1;
+                }
+            }
+        }
+
+        function updateUI() {
+            const playerCount = tournament.players.length;
+            const matchCount = tournament.matches.length + tournament.knockoutMatches.length;
+            const completedCount = tournament.matches.filter(m => m.completed).length + 
+                                 tournament.knockoutMatches.filter(m => m.completed).length;
+            const progress = matchCount > 0 ? Math.round((completedCount / matchCount) * 100) : 0;
+
+            document.getElementById('totalPlayers').textContent = playerCount;
+            document.getElementById('totalMatches').textContent = matchCount;
+            document.getElementById('completedMatches').textContent = completedCount;
+            document.getElementById('tourneyProgress').textContent = progress + '%';
+
+            if (tournament.mode) {
+                document.getElementById('matchSection').style.display = 'block';
+                document.getElementById('infoSection').style.display = 'block';
+                renderMatches();
+                renderStandings();
+            }
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matchesContainer');
+
+            if (tournament.matches.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No league matches</p></div>';
+            } else {
+                container.innerHTML = tournament.groups.map(group => `
+                    <div class="group-card">
+                        <div class="group-title">Group ${group.name}</div>
+                        ${group.matches.map(match => renderMatchCard(match, false)).join('')}
+                    </div>
+                `).join('');
+            }
+
+            const knockoutContainer = document.getElementById('knockoutContainer');
+            if (tournament.knockoutMatches.length > 0) {
+                document.getElementById('knockoutTabBtn').style.display = 'block';
+                knockoutContainer.innerHTML = tournament.knockoutMatches.map(match => renderMatchCard(match, true)).join('');
+            }
+        }
+
+        function renderMatchCard(match, isKnockout) {
+            const isCompleted = match.completed;
+            const scoreDisplay = isCompleted 
+                ? `${match.team1Score} - ${match.team2Score}`
+                : 'vs';
+
+            let actionButtons = '';
+            if (isOrganizerMode) {
+                actionButtons = `<button class="btn btn-primary btn-small" onclick="openScoreModal('${match.id}', ${isKnockout})">
+                    ${isCompleted ? '✏️' : '📝'} Score
+                </button>`;
+            }
+            if (isCompleted) {
+                actionButtons += `<button class="btn btn-success btn-small" disabled>✓</button>`;
+            }
+
+            return `
+                <div class="match-card">
+                    <div class="match-header">
+                        <div>
+                            <div class="match-team-name">${match.team1Name}</div>
+                            <span class="team-badge">#${tournament.players.find(p => p.id === match.team1Id)?.number || '?'}</span>
+                        </div>
+                        <div class="match-score">${scoreDisplay}</div>
+                        <div>
+                            <div class="match-team-name">${match.team2Name}</div>
+                            <span class="team-badge">#${tournament.players.find(p => p.id === match.team2Id)?.number || '?'}</span>
+                        </div>
+                    </div>
+                    <div class="match-actions">
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStandings() {
+            const container = document.getElementById('standingsContainer');
+
+            if (tournament.mode === 'knockout' && tournament.knockoutMatches.length > 0) {
+                const knockoutWinners = tournament.knockoutMatches
+                    .filter(m => m.completed && m.winner)
+                    .map(m => tournament.players.find(p => p.id === m.winner))
+                    .filter(p => p);
+
+                container.innerHTML = `
+                    <div class="group-card">
+                        <div class="group-title">Tournament Winners</div>
+                        ${knockoutWinners.length > 0 ? knockoutWinners.map((p, i) => `
+                            <div class="player-item">
+                                <div>
+                                    <div class="player-name">🥇 ${p.name}</div>
+                                </div>
+                                <div class="player-number">#${p.number}</div>
+                            </div>
+                        `).join('') : '<p style="color: var(--text-secondary);">No winners yet</p>'}
+                    </div>
+                `;
+                return;
+            }
+
+            if (tournament.groups.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No groups created</p></div>';
+                return;
+            }
+
+            container.innerHTML = tournament.groups.map(group => {
+                const standings = [...group.players].sort((a, b) => {
+                    if (b.points !== a.points) return b.points - a.points;
+                    return (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
+                });
+
+                return `
+                    <div class="group-card">
+                        <div class="group-title">Group ${group.name} Standings</div>
+                        <table class="standings-table">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Player</th>
+                                    <th>P</th>
+                                    <th>W</th>
+                                    <th>D</th>
+                                    <th>L</th>
+                                    <th>GF</th>
+                                    <th>GA</th>
+                                    <th>GD</th>
+                                    <th>Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${standings.map((p, idx) => {
+                                    const wins = tournament.matches.filter(m => 
+                                        m.completed && m.groupId === group.id &&
+                                        ((m.team1Id === p.id && m.team1Score > m.team2Score) ||
+                                         (m.team2Id === p.id && m.team2Score > m.team1Score))
+                                    ).length;
+                                    
+                                    const draws = tournament.matches.filter(m => 
+                                        m.completed && m.groupId === group.id &&
+                                        ((m.team1Id === p.id || m.team2Id === p.id) && m.team1Score === m.team2Score)
+                                    ).length;
+                                    
+                                    const losses = p.matches - wins - draws;
+                                    const gd = p.goalsFor - p.goalsAgainst;
+
+                                    return `
+                                        <tr>
+                                            <td><span class="rank-badge">${idx + 1}</span></td>
+                                            <td><strong>${p.name}</strong></td>
+                                            <td>${p.matches}</td>
+                                            <td>${wins}</td>
+                                            <td>${draws}</td>
+                                            <td>${losses}</td>
+                                            <td>${p.goalsFor}</td>
+                                            <td>${p.goalsAgainst}</td>
+                                            <td>${gd > 0 ? '+' : ''}${gd}</td>
+                                            <td><strong style="color: var(--primary);">${p.points}</strong></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function resetTournament() {
+            if (confirm('Reset everything? This cannot be undone!')) {
+                tournament = {
+                    players: [],
+                    mode: null,
+                    groups: [],
+                    matches: [],
+                    knockoutMatches: [],
+                    currentMatchId: null
+                };
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = event.target.closest('.modal');
+            if (modal && event.target.classList.contains('modal')) {
+                modal.classList.remove('active');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
